@@ -1,0 +1,10 @@
+{
+  "name": "กินขยับ",
+  "short_name": "กินขยับ",
+  "lang": "th",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#a8d8ff",
+  "theme_color": "#a8d8ff",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

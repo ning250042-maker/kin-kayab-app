@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>กินขยับ</title>
+<meta name="description" content="แอปจดอาหาร น้ำหนัก และการออกกำลังกาย ข้อมูลเก็บในเครื่องของคุณ">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Mitr:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <div class="in top"><div class="who" id="who"></div><button id="gear" data-t="me" aria-label="ข้อมูลและเป้าหมาย"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button></div>
+  <div class="in day"><button id="prev" aria-label="วันก่อนหน้า"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="dname"></h1><button id="next" aria-label="วันถัดไป"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <svg id="scene" viewBox="0 0 400 300" role="img"></svg>
+  <div class="ground"><p class="mood in" id="mood"></p><div class="in" id="bmiw" hidden><div class="card bmi" id="bmi"></div></div></div>
+</header>
+<main class="in">
+  <p id="say" role="status">กำลังโหลดข้อมูล</p>
+  <section id="s-home" hidden>
+    <div class="card tiles" id="tiles"></div>
+    <div class="card alert" id="warn" role="status" hidden></div>
+    <div class="card" id="stc"><h2>แสตมป์อาหาร</h2><div class="stamps" id="stamps"></div></div>
+    <button class="card mvt" id="mvh"></button>
+    <div class="card"><h2>มื้อของวันนี้</h2><div class="meals" id="slots"></div></div>
+    <div class="card"><h2 id="mh">สารอาหาร</h2><div class="mac" id="mini"></div><p class="dim" style="margin-top:12px">ขีดตั้งคือเป้า ถ้าน้ำตาลเลยขีดจะเป็นลายขวางและมีป้ายเตือน</p></div>
+    <div class="card"><h2>สัปดาห์นี้</h2><p id="wsum" style="margin-bottom:12px"></p><div class="wk" id="week"></div><div class="hab" id="h1"></div><div class="hab" id="h2"></div><p class="dim" style="margin-top:10px">เส้นประคือเป้าต่อวัน จุดแถวบนคือวันที่ชั่ง แถวล่างคือวันที่ขยับ</p></div>
+    <div class="card"><h2>น้ำหนัก</h2><div class="two" id="two"></div>
+      <form class="row" id="wf"><input class="grow" id="kg" inputmode="decimal" autocomplete="off" aria-label="น้ำหนัก กิโลกรัม"><span>กก.</span><button class="main">บันทึก</button></form>
+      <p class="dim" id="wmsg" role="status" style="margin-top:8px"></p></div>
+  </section>
+  <section id="s-food" hidden>
+    <div id="meals" style="display:grid;gap:16px"></div>
+    <div class="card"><h2 id="nt"></h2><p id="nb"></p><button id="nref" style="margin-top:8px">ดูตารางว่ากินอะไรได้</button></div>
+  </section>
+  <section id="s-ref" hidden>
+    <div class="card"><h2>กินอะไรได้บ้าง</h2>
+      <p id="rfl"></p>
+      <label style="margin-top:12px">หาเมนูที่ไม่เกินกี่ kcal<input id="rfk" inputmode="numeric" autocomplete="off"></label>
+      <div class="x" id="rfq"></div>
+      <label style="margin-top:12px">ค้นหาชื่อเมนู<input id="rfs" autocomplete="off" placeholder="เช่น สุกี้"></label>
+      <div class="chips" id="rfc"></div><div class="x" id="rfo" style="margin-top:4px"></div></div>
+    <div class="card"><div class="sh"><h2 id="rfh" style="margin:0"></h2></div><p class="dim">แตะเมนูเพื่อจดได้เลย</p><ul class="list rf" id="rfl2" style="margin-top:12px"></ul>
+      <p class="dim" style="margin-top:12px">★ คือเทียบกับตารางอ้างอิงแล้ว ต่างไม่เกิน 10% เมนูที่ไม่มีดาวเป็นค่าที่ AI ช่วยประมาณ แต่ละร้านต่างกันได้ ดูที่มาได้ในหน้าข้อมูล</p></div>
+  </section>
+  <section id="s-move" hidden>
+    <div class="card" id="eb"></div>
+    <div class="card pk">
+      <p class="q">เล่นส่วนไหน</p><div class="ic c3" id="focs"></div><p id="fop" style="margin-top:10px"></p><div class="x"><button id="foall">ดูแผนทั้งสัปดาห์</button><button id="forst" hidden>กลับไปตามแผนเดิม</button></div><p class="err" id="foer" role="status" style="min-height:0"></p>
+      <p class="q">ทำแบบไหน</p><div class="plans ic" id="plans"></div></div>
+    <div class="card"><h2 id="pt"></h2><p id="pd"></p><button id="rest" style="margin-top:12px"></button><p id="restm" role="status" class="dim"></p><div id="fl"></div><ul class="list" id="exs"></ul>
+    <p class="q" id="live" role="status"></p><button class="wide" id="add"></button><ul id="cart"></ul><button class="main wide" id="done" style="margin-top:12px">บันทึกว่าขยับแล้ว</button><p class="err" id="merr" role="status"></p>
+    <p class="dim">วิดีโอเป็นภาษาอังกฤษ เปิดใน YouTube ถ้าเจ็บแปลบ เวียนหัว หรือแน่นหน้าอก ให้หยุดทันที</p></div>
+  </section>
+  <section id="s-fire" hidden>
+    <div class="seg" id="fseg"></div>
+    <div class="sub" id="fs-pile">
+    <div class="card" id="pile"><h2>ไฟที่สะสมได้</h2><div class="f3" id="f3"></div><div class="f7" id="f7"></div><p id="eatup" style="margin-top:12px" hidden></p><p class="q">4 สัปดาห์ล่าสุด</p><div class="w4" id="w4"></div></div>
+    <div class="card" id="gifts"></div>
+    <div class="card"><h2>ที่ขยับไปแล้ว</h2><ul class="list" id="wos"></ul></div>
+    </div>
+    <div class="sub" id="fs-plan" hidden>
+    <div class="card"><h2>แผนของทุกสัปดาห์เน้นอะไร</h2><div class="ic c2" id="bfs"></div><p id="bft" style="margin-top:12px"></p><p class="dim" style="margin-top:8px">แอปจัดให้ว่าวันไหนเล่นส่วนไหน ถ้าเปลี่ยนส่วนในหน้าขยับ แผนนี้เปลี่ยนตามและสลับวันให้ ถ้ากดเปลี่ยนตรงนี้ จะจัดแผนตั้งแต่สัปดาห์นี้ใหม่</p><button class="main" id="bfg" style="margin-top:12px" hidden></button><p class="err" id="bfer" role="status" style="min-height:0"></p></div>
+    <div class="card"><div class="nv"><button id="wkpv" aria-label="สัปดาห์ก่อน">‹</button><h2 id="wkh"></h2><button id="wknx" aria-label="สัปดาห์ถัดไป">›</button></div><p id="wkp"></p><div class="bar" style="margin:10px 0 14px"><i id="wkb" style="background:var(--pro)"></i></div><p id="wke"></p><div class="bar" style="margin:10px 0 14px"><i id="wkeb" style="background:var(--fat)"></i></div><ul class="list" id="wkl"></ul>
+      <div id="wdw"><p class="q">วันไหนสะดวกออกกำลัง แตะเลือกได้</p><div class="x" id="wds"></div></div><p class="err" id="wderr" role="status"></p></div>
+    <div class="card"><div class="nv"><button id="capv" aria-label="เดือนก่อน">‹</button><h2 id="calh"></h2><button id="canx" aria-label="เดือนถัดไป">›</button></div><div class="cal" id="cal"></div><p class="dim" style="margin-top:10px">สีเข้มคือทำแล้ว กรอบเส้นคือวันที่ต้องทำ วันว่างคือวันพัก</p>
+      <h3 style="margin-top:18px">แผน 3 เดือน</h3><ul class="list" id="phs"></ul></div>
+    <div class="card"><h2>ต้องเบิร์นวันละเท่าไหร่</h2><p id="bgt"></p><div class="x" id="bgs" style="margin-bottom:14px"></div><p class="err" id="bger" role="status" style="min-height:0"></p><ul class="list" id="burn"></ul></div>
+    </div>
+    <div class="sub" id="fs-lift" hidden><div class="card"><h2>น้ำหนักที่ยก</h2><p id="lfi"></p><ul class="list" id="lfl" style="margin-top:12px"></ul></div></div>
+  </section>
+  <section id="s-past" hidden>
+    <div class="card"><h2 id="at"></h2><p id="ab"></p><button class="main" id="adj" style="margin-top:12px" hidden></button></div>
+    <div class="card"><h2>น้ำหนัก 60 วันล่าสุด</h2><svg id="wc" role="img" aria-label="กราฟน้ำหนัก"></svg><p class="dim">จุดคือที่ชั่งแต่ละวัน เส้นคือค่าเฉลี่ย 7 วัน ให้ดูที่เส้น</p></div>
+    <div class="card"><h2>การกิน 14 วันล่าสุด</h2><div class="hist" id="hist"></div></div>
+  </section>
+  <section id="s-me" hidden><div class="card"><h2>ตัวละครและรูปโปรไฟล์</h2><div class="pets" id="pets"></div><div class="x" style="margin-top:12px"><button id="pimgb">ใส่รูปโปรไฟล์</button><button id="pimgx" hidden>เอารูปออก</button></div><input type="file" id="pimg" accept="image/*" hidden><p class="err" id="perr" role="status"></p></div>
+    <div class="card">
+    <h2 id="ft"></h2><p class="dim" id="fd" style="margin-bottom:14px"></p>
+    <form class="form" id="pf">
+      <label>ชื่อเล่น<input id="f-name" maxlength="30"></label>
+      <label>วันเกิด (ค.ศ.)<input id="f-dob" type="date"></label>
+      <label>เพศกำเนิด (ใช้คำนวณพลังงานเท่านั้น)<select id="f-sex"><option value="f">หญิง</option><option value="m">ชาย</option></select></label>
+      <label>เป้าหมาย<select id="f-goal"><option value="keep">สม่ำเสมอ คงน้ำหนัก</option><option value="gain">เพิ่มกล้าม</option><option value="lean">ลดไขมัน</option></select></label>
+      <label>ส่วนสูง (ซม.)<input id="f-h" inputmode="decimal"></label>
+      <label>น้ำหนักเริ่มต้น (กก.)<input id="f-w0" inputmode="decimal"></label>
+      <label>เป้าพลังงาน kcal (เว้นว่าง = คำนวณให้)<input id="f-kcal" inputmode="numeric"></label>
+      <label>เป้าโปรตีน กรัม (เว้นว่าง = คำนวณให้)<input id="f-prot" inputmode="numeric"></label>
+      <label class="full">อาหารที่ไม่กิน ภูมิแพ้ หรือเรื่องที่ควรรู้<textarea id="f-note" rows="3" maxlength="400"></textarea></label>
+      <button class="main wide full">บันทึกข้อมูล</button><p class="err full" id="ferr" role="status"></p>
+    </form></div>
+    <div class="card"><h2>ข้อมูลอยู่ในเครื่องนี้เท่านั้น</h2><p>ไม่มีใครเห็นข้อมูลนี้ รวมถึงคนทำแอป แต่ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง ข้อมูลจะหาย กดสำรองไว้เดือนละครั้ง</p><div class="x"><button class="main" id="bk">สำรองข้อมูล</button><button id="rsb">กู้จากไฟล์สำรอง</button></div><input type="file" id="rsf" accept="application/json,.json" hidden><p id="bkm" role="status" style="margin-top:10px"></p><button class="main" id="rsok" style="margin-top:8px" hidden>แทนที่ด้วยข้อมูลในไฟล์</button></div>
+    <div class="card"><h2>คนที่ใช้เครื่องนี้</h2><p>จดแยกกันได้หลายคนในเครื่องเดียว สลับคนที่ปุ่มชื่อด้านบน</p><div class="x"><button id="padd">เพิ่มคน</button><button id="pdel">ลบข้อมูลของคนนี้</button></div></div>
+    <div class="card"><h2>ติดแอปไว้หน้าโฮม</h2><p><b>ไอโฟน</b> เปิดด้วย Safari กดปุ่มแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม</p><p style="margin-top:8px"><b>แอนดรอยด์</b> เปิดด้วย Chrome กดจุดสามจุด แล้วเลือกเพิ่มลงในหน้าจอหลัก</p><p class="dim" style="margin-top:8px">ติดหน้าโฮมก่อนเริ่มจด เพราะบนไอโฟนแอปที่หน้าโฮมกับใน Safari เก็บข้อมูลแยกกัน ถ้าจดไปแล้วให้สำรองจาก Safari แล้วมากู้ในแอปที่หน้าโฮม</p><button id="cplk" style="margin-top:12px">คัดลอกลิงก์แอป</button><p id="cpmsg" role="status" style="margin-top:8px;overflow-wrap:anywhere;user-select:all"></p></div>
+    <div class="card"><h2>คิดเลขยังไง</h2><ul class="list" id="calc"></ul></div>
+    <div class="card"><h2>เอามาจากไหน</h2><ul class="list" id="src"></ul></div>
+  </section>
+</main>
+<nav class="tabs"><div id="tabs"></div></nav>
+<dialog id="ad" aria-labelledby="adh"><h2 id="adh"></h2><div class="x" id="adslot"></div>
+  <button class="main wide" id="typed" style="margin-top:16px">พิมพ์บอก</button><button class="wide" id="fromref" style="margin-top:8px">เลือกจากตารางอาหาร</button><p class="q" id="againh">เคยกินแล้ว แตะเพื่อจดซ้ำ</p><div class="chips" id="again"></div>
+  <button id="adx" style="margin-top:8px">ปิด</button></dialog>
+<dialog id="rv" aria-labelledby="rt"><h2 id="rt" style="margin-top:0"></h2>
+  <div class="x" id="rvslot" style="margin-bottom:12px"></div><div id="rows"></div>
+  <label id="tl" style="margin-top:8px"><span id="tlt"></span><textarea id="tell" rows="2" maxlength="400"></textarea></label>
+  <button class="main wide" id="fr" style="margin-top:8px"></button><button class="wide" id="re" style="margin-top:8px"></button><p class="err" id="rerr" role="status"></p>
+  <button class="wide" id="stb" style="margin-bottom:12px;font-size:16px"></button><input type="file" id="stf" accept="image/*" hidden>
+  <div class="row"><button id="rx">ปิด</button><button class="main grow" id="rs">บันทึก</button></div>
+</dialog>
+<div id="toast" role="status" hidden><span id="tm"></span><button id="undo">เลิกทำ</button></div>
+<script src="js/store.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/foods.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
